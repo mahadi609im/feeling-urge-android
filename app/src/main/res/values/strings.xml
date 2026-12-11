@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">111 Days</string>
+    <string name="widget_name">Clean challenge</string>
+    <string name="widget_desc">Your days clean, timer and stats</string>
+</resources>
