@@ -17,7 +17,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
     // The live site. Change this one line if your site address changes.
-    static final String SITE = "https://111-days.maha609im.workers.dev/";
+    static final String SITE = "https://feeling-urge.maha609im.workers.dev/";
 
     private WebView web;
 
