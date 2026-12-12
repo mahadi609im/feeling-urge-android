@@ -198,8 +198,12 @@ public class CleanWidget extends AppWidgetProvider {
 
         // dot wall
         String cells = j.optString("cells", "");
-        rv.setImageViewBitmap(R.id.wall, wallBitmap(cells, j.optInt("cs", 15), contentW, px,
-                oMid, j.optLong("ts", now), now, em, emptyC, red));
+        // static wall (today's cell left empty) + two overlay frames of today's cell that fade into each other
+        for (int mode = 0; mode < 3; mode++) {
+            rv.setImageViewBitmap(mode == 0 ? R.id.wall : mode == 1 ? R.id.wallA : R.id.wallB,
+                    wallBitmap(cells, j.optInt("cs", 15), contentW, px,
+                            oMid, j.optLong("ts", now), now, em, emptyC, red, mode));
+        }
 
         // stats row
         int best = Math.max(j.optInt("pb", 0), d);
@@ -234,7 +238,7 @@ public class CleanWidget extends AppWidgetProvider {
     }
 
     static Bitmap wallBitmap(String cells, int csDp, int wPx, float px, long oMid, long ts,
-                             long now, int em, int emptyC, int red) {
+                             long now, int em, int emptyC, int red, int mode) {
         float gap = 4 * px;
         float cs = csDp * px;
         int cols = Math.max(1, (int) Math.floor((wPx + gap) / (cs + gap)));
@@ -264,7 +268,15 @@ public class CleanWidget extends AppWidgetProvider {
             else color = emptyC;                             // outside the run
             float left = (i % cols) * (cell + gap);
             float top = (i / cols) * (cell + gap);
+            boolean isToday = t0 == today && ch != 'x' && t0 <= now;
+            if (mode == 0 && isToday) color = emptyC;        // base layer: today's cell is drawn by the overlay
+            if (mode != 0 && !isToday) continue;             // overlay layers: only today's cell
             r.set(left, top, left + cell, top + cell);
+            if (mode == 2) {                                  // dim, slightly smaller frame (the "breath")
+                float in = cell * .09f;
+                r.inset(in, in);
+                color = blend(emptyC, em, .45f);
+            }
             p.setColor(color);
             cv.drawPath(roundPath(r, cell * .35f, cell * .12f, cell * .35f, cell * .12f), p);
         }
