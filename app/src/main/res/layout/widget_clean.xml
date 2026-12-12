@@ -30,6 +30,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/noteHd"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -65,11 +66,12 @@
                     android:orientation="horizontal"
                     android:padding="10dp">
 
-                    <View
+                    <ImageView
                         android:id="@+id/noteBar"
                         android:layout_width="3dp"
                         android:layout_height="match_parent"
-                        android:background="#3B82F6" />
+                        android:background="#3B82F6"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:id="@+id/noteTxt"
