@@ -155,32 +155,47 @@ public class CleanWidget extends AppWidgetProvider {
         return b;
     }
 
+    /** One quiet line: "0 Slips | 121 Best run | 9 Urges won", centred, thin dividers. */
     static Bitmap statsBitmap(int wPx, float px, int boxColor, int ink, int mute,
                               String[] nums, String[] labels) {
-        float gap = 8 * px;
-        float bw = (wPx - gap * 2) / 3f;
-        int h = Math.round(58 * px);
+        int h = Math.round(26 * px);
         Bitmap b = Bitmap.createBitmap(wPx, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         Paint tn = new Paint(Paint.ANTI_ALIAS_FLAG);
-        tn.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-        tn.setTextSize(21 * px);
+        tn.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         tn.setColor(ink);
-        tn.setTextAlign(Paint.Align.CENTER);
         Paint tl = new Paint(Paint.ANTI_ALIAS_FLAG);
         tl.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-        tl.setTextSize(11.5f * px);
         tl.setColor(mute);
-        tl.setTextAlign(Paint.Align.CENTER);
-        RectF r = new RectF();
+        Paint ln = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ln.setColor(mute);
+        ln.setAlpha(70);
+        float scale = 1f;
+        float pad = 12 * px, inner = 4 * px, total = 0;
+        for (int pass = 0; pass < 2; pass++) {
+            tn.setTextSize(13 * px * scale);
+            tl.setTextSize(12 * px * scale);
+            pad = 12 * px * scale;
+            inner = 4 * px * scale;
+            total = 0;
+            for (int i = 0; i < 3; i++) {
+                total += pad * 2 + tn.measureText(nums[i]) + inner + tl.measureText(labels[i]);
+            }
+            if (total <= wPx) break;
+            scale = wPx / total;
+        }
+        float x = (wPx - total) / 2f;
+        float base = h * 0.68f;
         for (int i = 0; i < 3; i++) {
-            float left = i * (bw + gap);
-            r.set(left, 0, left + bw, h);
-            p.setColor(boxColor);
-            cv.drawPath(roundPath(r, 16 * px, 5 * px, 16 * px, 5 * px), p);
-            cv.drawText(nums[i], left + bw / 2f, 26 * px, tn);
-            cv.drawText(labels[i], left + bw / 2f, 46 * px, tl);
+            float nw = tn.measureText(nums[i]);
+            float lw = tl.measureText(labels[i]);
+            float iw = pad * 2 + nw + inner + lw;
+            if (i > 0) {
+                cv.drawRect(x, h * 0.22f, x + Math.max(1f, px * 0.8f), h * 0.78f, ln);
+            }
+            cv.drawText(nums[i], x + pad, base, tn);
+            cv.drawText(labels[i], x + pad + nw + inner, base, tl);
+            x += iw;
         }
         return b;
     }
