@@ -70,13 +70,39 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/wall"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
-            android:layout_weight="1"
-            android:scaleType="fitStart" />
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/wall"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitStart" />
+
+            <ViewFlipper
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoStart="true"
+                android:flipInterval="1100"
+                android:inAnimation="@anim/pulse_in"
+                android:outAnimation="@anim/pulse_out">
+
+                <ImageView
+                    android:id="@+id/wallA"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitStart" />
+
+                <ImageView
+                    android:id="@+id/wallB"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitStart" />
+            </ViewFlipper>
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
