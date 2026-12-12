@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -33,6 +34,7 @@ import java.util.Locale;
 public class CleanWidget extends AppWidgetProvider {
 
     static final String ACT = "com.maha609im.days111.REFRESH";
+    static final String ACT_NOTE = "com.maha609im.days111.NEXT_NOTE";
     static final long DAY = 86400000L;
     static final long HOUR = 3600000L;
 
@@ -51,6 +53,12 @@ public class CleanWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         String a = i.getAction();
+        if (ACT_NOTE.equals(a)) {
+            SharedPreferences sp = c.getSharedPreferences("w", Context.MODE_PRIVATE);
+            sp.edit().putInt("ni", sp.getInt("ni", 0) + 1).apply();
+            refreshAll(c);
+            return;
+        }
         if (ACT.equals(a)
                 || Intent.ACTION_DATE_CHANGED.equals(a)
                 || Intent.ACTION_TIME_CHANGED.equals(a)
@@ -134,6 +142,24 @@ public class CleanWidget extends AppWidgetProvider {
 
         rv.setViewVisibility(R.id.content, View.VISIBLE);
         rv.setViewVisibility(R.id.empty, View.GONE);
+
+        // notes to myself: one note at a time, tap the note to see the next
+        JSONArray notes = j.optJSONArray("notes");
+        if (notes != null && notes.length() > 0) {
+            int ni = c.getSharedPreferences("w", Context.MODE_PRIVATE).getInt("ni", 0) % notes.length();
+            JSONObject nt = notes.getJSONObject(ni);
+            rv.setViewVisibility(R.id.noteBox, View.VISIBLE);
+            rv.setTextViewText(R.id.noteTxt, nt.optString("h"));
+            rv.setTextColor(R.id.noteTxt, ink);
+            rv.setTextViewText(R.id.noteCnt, notes.length() > 1 ? (ni + 1) + " / " + notes.length() + " \u00b7 tap for next" : "");
+            rv.setInt(R.id.noteBar, "setBackgroundColor", col(nt, "c", em));
+            rv.setInt(R.id.noteBg, "setColorFilter", blend(bgc, em, .12f));
+            rv.setOnClickPendingIntent(R.id.noteBox, PendingIntent.getBroadcast(c, 2,
+                    new Intent(c, CleanWidget.class).setAction(ACT_NOTE),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        } else {
+            rv.setViewVisibility(R.id.noteBox, View.GONE);
+        }
         rv.setImageViewBitmap(R.id.bg, cardBitmap(W, H, bgc, px));
 
         // big number + label
